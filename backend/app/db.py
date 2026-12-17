@@ -13,6 +13,10 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
             department TEXT NOT NULL DEFAULT 'General',
             status TEXT NOT NULL DEFAULT 'queued', created_at TEXT NOT NULL)""")
+        con.execute("""CREATE TABLE IF NOT EXISTS social_posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, platforms TEXT NOT NULL,
+            caption TEXT NOT NULL, media_url TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'pending_approval', created_at TEXT NOT NULL, decided_at TEXT)""")
         con.execute("""CREATE TABLE IF NOT EXISTS approvals (
             id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL,
             details TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
@@ -46,3 +50,27 @@ def decide_approval(approval_id, decision):
             return None
         row = con.execute("SELECT * FROM approvals WHERE id=?", (approval_id,)).fetchone()
         return dict(row) if row else None
+
+def create_social_post(platforms, caption, media_url=''):
+    import json
+    with connect() as con:
+        cur = con.execute('INSERT INTO social_posts(platforms,caption,media_url,status,created_at) VALUES(?,?,?,?,?)',
+            (json.dumps(platforms), caption, media_url, 'pending_approval', datetime.now(timezone.utc).isoformat()))
+        return dict(con.execute('SELECT * FROM social_posts WHERE id=?', (cur.lastrowid,)).fetchone())
+
+def list_social_posts():
+    import json
+    with connect() as con:
+        rows = con.execute('SELECT * FROM social_posts ORDER BY id DESC LIMIT 100').fetchall()
+        result = []
+        for row in rows:
+            item = dict(row); item['platforms'] = json.loads(item['platforms']); result.append(item)
+        return result
+
+def decide_social_post(post_id, decision):
+    status = 'approved_ready' if decision == 'approved' else 'rejected'
+    with connect() as con:
+        cur = con.execute("UPDATE social_posts SET status=?,decided_at=? WHERE id=? AND status='pending_approval'",
+            (status, datetime.now(timezone.utc).isoformat(), post_id))
+        if cur.rowcount == 0: return None
+        return dict(con.execute('SELECT * FROM social_posts WHERE id=?', (post_id,)).fetchone())

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: jarvis-ai-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: APP_NAME
+        value: JARVIS AI Digital Company
+      - key: ALLOW_PAID_MODELS
+        value: "false"

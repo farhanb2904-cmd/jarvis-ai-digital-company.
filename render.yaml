@@ -9,5 +9,7 @@ services:
     envVars:
       - key: APP_NAME
         value: JARVIS AI Digital Company
+      - key: API_ACCESS_KEY
+        generateValue: true
       - key: ALLOW_PAID_MODELS
         value: "false"

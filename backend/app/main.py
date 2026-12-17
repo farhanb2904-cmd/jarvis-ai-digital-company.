@@ -27,6 +27,10 @@ class ApprovalRequest(BaseModel):
     details: str = Field(min_length=1,max_length=4000)
 class DecisionRequest(BaseModel):
     decision: str
+class SocialPostRequest(BaseModel):
+    platforms: list[str] = Field(min_length=1)
+    caption: str = Field(min_length=1, max_length=2200)
+    media_url: str = Field(default='', max_length=2000)
 
 @app.get("/health")
 def health():

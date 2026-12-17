@@ -11,3 +11,4 @@ DATABASE_PATH = os.getenv("DATABASE_PATH", "./jarvis.db")
 CORS_ORIGINS = [x.strip() for x in os.getenv("CORS_ORIGINS", "*").split(",") if x.strip()]
 ALLOW_PAID_MODELS = env_bool("ALLOW_PAID_MODELS", False)
 BACKEND_PUBLIC_URL = os.getenv("BACKEND_PUBLIC_URL", "")
+API_ACCESS_KEY = os.getenv("API_ACCESS_KEY", "").strip()
